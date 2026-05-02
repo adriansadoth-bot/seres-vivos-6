@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BioExplora: Los 5 Reinos | Recurso Educativo 7°</title>
+    
+    <!-- Librerías Externas: Iconos y Fuentes -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* CSS: DISEÑO PROFESIONAL (ESTILO DASHBOARD) */
+        :root {
+            --primary: #2d6a4f;
+            --secondary: #52b788;
+            --accent: #f4a261;
+            --bg-body: #f0f4f8;
+            --white: #ffffff;
+            --text-dark: #1b4332;
+            --correct: #2a9d8f;
+            --incorrect: #e76f51;
+            --shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-dark);
+            line-height: 1.6;
+        }
+
+        /* HEADER & PROGRESO */
+        header {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: var(--white);
+            padding: 2rem;
+            text-align: center;
+            box-shadow: var(--shadow);
+        }
+
+        .progress-container {
+            width: 80%;
+            max-width: 800px;
+            background: rgba(255,255,255,0.3);
+            border-radius: 20px;
+            margin: 1rem auto;
+            height: 15px;
+            overflow: hidden;
+        }
+
+        #progress-bar {
+            height: 100%;
+            background: var(--accent);
+            width: 0%;
+            transition: width 0.4s ease;
+        }
+
+        /* LAYOUT DASHBOARD */
+        .dashboard {
+            display: grid;
+            grid-template-columns: 250px 1fr;
+            min-height: 80vh;
+        }
+
+        nav {
+            background: var(--white);
+            padding: 2rem 1rem;
+            border-right: 2px solid #e0e0e0;
+        }
+
+        nav button {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 10px;
+            border: none;
+            background: none;
+            text-align: left;
+            cursor: pointer;
+            border-radius: 8px;
+            font-weight: 600;
+            color: var(--text-dark);
+            transition: 0.3s;
+        }
+
+        nav button.active, nav button:hover {
+            background: var(--secondary);
+            color: var(--white);
+        }
+
+        main {
+            padding: 2rem;
+            max-width: 1100px;
+        }
+
+        .section { display: none; animation: fadeIn 0.5s ease; }
+        .section.active { display: block; }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* COMPONENTES DIDÁCTICOS */
+        .card-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .card {
+            background: var(--white);
+            padding: 1.5rem;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            border-top: 5px solid var(--primary);
+        }
+
+        /* FASE 1: TARJETAS MISTERIO */
+        .mystery-card {
+            perspective: 1000px;
+            width: 100%;
+            height: 250px;
+            cursor: pointer;
+        }
+
+        .card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            text-align: center;
+            transition: transform 0.6s;
+            transform-style: preserve-3d;
+        }
+
+        .mystery-card.flipped .card-inner { transform: rotateY(180deg); }
+
+        .card-front, .card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 20px;
+            box-shadow: var(--shadow);
+        }
+
+        .card-front { background: var(--white); border: 2px dashed var(--secondary); }
+        .card-back { background: var(--secondary); color: white; transform: rotateY(180deg); }
+
+        /* FASE 2: DRAG AND DROP */
+        .drop-zone-container {
+            display: flex;
+            justify-content: space-around;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-top: 2rem;
+        }
+
+        .reino-box {
+            width: 180px;
+            min-height: 150px;
+            border: 3px solid var(--primary);
+            border-radius: 12px;
+            padding: 10px;
+            background: #e9f5ee;
+            text-align: center;
+        }
+
+        .draggable-item {
+            padding: 10px;
+            background: var(--accent);
+            color: white;
+            border-radius: 5px;
+            cursor: move;
+            margin: 5px;
+            display: inline-block;
+        }
+
+        /* FASE 3: MATRIZ DINÁMICA */
+        table { width: 100%; border-collapse: collapse; margin-top: 1rem; }
+        th, td { border: 1px solid #ddd; padding: 12px; text-align: center; }
+        th { background: var(--primary); color: white; }
+        .btn-check {
+            padding: 8px 12px;
+            border: 2px solid var(--secondary);
+            background: white;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .btn-check.correct { background: var(--correct); color: white; }
+
+        /* RESPONSIVIDAD */
+        @media (max-width: 768px) {
+            .dashboard { grid-template-columns: 1fr; }
+            nav { display: flex; overflow-x: auto; padding: 10px; border-right: none; border-bottom: 2px solid #eee; }
+            nav button { white-space: nowrap; margin-bottom: 0; margin-right: 10px; }
+        }
+
+        /* CERTIFICADO */
+        #certificate {
+            display: none;
+            background: white;
+            border: 10px double var(--primary);
+            padding: 40px;
+            text-align: center;
+            margin-top: 2rem;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1><i class="fas fa-dna"></i> BioExplora: Maestro de la Taxonomía</h1>
+    <div class="progress-container">
+        <div id="progress-bar" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div>
+    </div>
+    <p>Progreso: <span id="progress-text">0</span>%</p>
+</header>
+
+<div class="dashboard">
+    <nav>
+        <button onclick="showSection('intro')" class="nav-link active"><i class="fas fa-book"></i> Introducción</button>
+        <button onclick="showSection('reinos')" class="nav-link"><i class="fas fa-microscope"></i> Los 5 Reinos</button>
+        <button onclick="showSection('explorador')" class="nav-link"><i class="fas fa-search"></i> Explorador ¿Quién Soy?</button>
+        <button onclick="showSection('lab')" class="nav-link"><i class="fas fa-flask"></i> Laboratorio Pro</button>
+        <button onclick="showSection('matriz')" class="nav-link"><i class="fas fa-table"></i> Matriz Experta</button>
+    </nav>
+
+    <main>
+        <!-- SECCIÓN INTRODUCCIÓN -->
+        <section id="intro" class="section active">
+            <h2>¿Qué es la Taxonomía?</h2>
+            <div class="card" style="margin-top: 1rem;">
+                <p>La taxonomía es la ciencia encargada de nombrar, describir y clasificar a todos los seres vivos. Es vital para organizar la biodiversidad del planeta en grupos con características similares.</p>
+                <img src="https://images.unsplash.com/photo-1544965838-54ef8406f868?auto=format&fit=crop&w=800&q=80" alt="Diversidad Biológica" style="width:100%; border-radius: 10px; margin-top: 1rem;">
+            </div>
+        </section>
+
+        <!-- SECCIÓN 5 REINOS -->
+        <section id="reinos" class="section">
+            <h2>Los Cinco Reinos de la Vida</h2>
+            <div class="card-container">
+                <div class="card">
+                    <h3><i class="fas fa-bacteria"></i> Monera</h3>
+                    <p>Organismos procariotas (sin núcleo), unicelulares. Incluye a todas las bacterias.</p>
+                </div>
+                <div class="card">
+                    <h3><i class="fas fa-vial"></i> Protista</h3>
+                    <p>Eucariotas simples. Pueden ser autótrofos (algas) o heterótrofos (amebas).</p>
+                </div>
+                <div class="card">
+                    <h3><i class="fas fa-mushroom"></i> Fungi</h3>
+                    <p>Organismos heterótrofos que absorben nutrientes por descomposición. Ejemplo: Hongos.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- FASE 1: EXPLORADOR -->
+        <section id="explorador" class="section">
+            <h2>Fase 1: ¿Quién Soy?</h2>
+            <p>Haz clic en la tarjeta para revelar el reino oculto según la pista.</p>
+            <div class="card-container" style="margin-top:1.5rem;" id="mystery-grid">
+                <!-- Generado por JS -->
+            </div>
+        </section>
+
+        <!-- FASE 2: LABORATORIO -->
+        <section id="lab" class="section">
+            <h2>Fase 2: Laboratorio de Clasificación</h2>
+            <p>Arrastra los organismos al contenedor correcto.</p>
+            <div id="drag-items" style="padding: 20px; background: #ddd; border-radius: 10px; margin: 10px 0;">
+                <div class="draggable-item" draggable="true" id="item1" data-reino="Animal">Perro</div>
+                <div class="draggable-item" draggable="true" id="item2" data-reino="Fungi">Champiñón</div>
+                <div class="draggable-item" draggable="true" id="item3" data-reino="Monera">Bacteria</div>
+                <div class="draggable-item" draggable="true" id="item4" data-reino="Plantae">Helecho</div>
+            </div>
+            <div class="drop-zone-container">
+                <div class="reino-box" ondrop="drop(event)" ondragover="allowDrop(event)" data-reino="Monera">Monera</div>
+                <div class="reino-box" ondrop="drop(event)" ondragover="allowDrop(event)" data-reino="Fungi">Fungi</div>
+                <div class="reino-box" ondrop="drop(event)" ondragover="allowDrop(event)" data-reino="Plantae">Plantae</div>
+                <div class="reino-box" ondrop="drop(event)" ondragover="allowDrop(event)" data-reino="Animal">Animal</div>
+            </div>
+        </section>
+
+        <!-- FASE 3: MATRIZ -->
+        <section id="matriz" class="section">
+            <h2>Fase 3: Matriz Comparativa</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Reino</th>
+                        <th>¿Tiene Núcleo?</th>
+                        <th>Nutrición</th>
+                    </tr>
+                </thead>
+                <tbody id="matriz-body">
+                    <!-- Dinámico -->
+                </tbody>
+            </table>
+            
+            <div id="certificate">
+                <i class="fas fa-award" style="font-size: 4rem; color: var(--accent);"></i>
+                <h2>CERTIFICADO DE TAXÓNOMO EXPERTO</h2>
+                <p>Otorgado al estudiante por dominar la Clasificación de los Seres Vivos.</p>
+                <button class="btn-check" onclick="window.print()">Imprimir Logro</button>
+            </div>
+        </section>
+    </main>
+</div>
+
+<script>
+    /* JS: LÓGICA PEDAGÓGICA Y FUNCIONAL */
+    
+    // Datos de la aplicación
+    const reinosInfo = [
+        { id: 1, pista: "Soy unicelular y procariota. No tengo núcleo definido.", respuesta: "Monera" },
+        { id: 2, pista: "Soy multicelular y produzco mi propio alimento con el sol.", respuesta: "Plantae" },
+        { id: 3, pista: "Soy heterótrofo y me muevo para buscar comida.", respuesta: "Animal" }
+    ];
+
+    const matrizDatos = [
+        { reino: "Monera", nucleo: "No", nutr: "Autó/Heteró" },
+        { reino: "Plantae", nucleo: "Sí", nutr: "Autótrofo" },
+        { reino: "Animal", nucleo: "Sí", nutr: "Heterótrofo" }
+    ];
+
+    let completedTasks = new Set();
+
+    // Navegación
+    function showSection(id) {
+        document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+        document.querySelectorAll('.nav-link').forEach(n => n.classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+        event.currentTarget.classList.add('active');
+        updateProgress();
+    }
+
+    // Fase 1: Generar tarjetas
+    function initExplorador() {
+        const grid = document.getElementById('mystery-grid');
+        reinosInfo.forEach(item => {
+            const card = document.createElement('div');
+            card.className = 'mystery-card';
+            card.innerHTML = `
+                <div class="card-inner" onclick="this.parentElement.classList.toggle('flipped'); markComplete('exp'+${item.id})">
+                    <div class="card-front"><p>${item.pista}</p><br><small>Haz clic para revelar</small></div>
+                    <div class="card-back"><h3>Reino ${item.respuesta}</h3></div>
+                </div>
+            `;
+            grid.appendChild(card);
+        });
+    }
+
+    // Fase 2: Drag and Drop
+    function allowDrop(ev) { ev.preventDefault(); }
+    function drop(ev) {
+        ev.preventDefault();
+        const data = ev.dataTransfer.getData("text");
+        const el = document.getElementById(data);
+        const targetReino = ev.target.dataset.reino;
+
+        if (el.dataset.reino === targetReino) {
+            ev.target.appendChild(el);
+            el.style.background = "var(--correct)";
+            markComplete('drag'+data);
+        } else {
+            alert("¡Revisa las características! Ese organismo no pertenece aquí.");
+        }
+    }
+
+    document.querySelectorAll('.draggable-item').forEach(item => {
+        item.addEventListener('dragstart', (e) => e.dataTransfer.setData("text", e.target.id));
+    });
+
+    // Fase 3: Matriz
+    function initMatriz() {
+        const body = document.getElementById('matriz-body');
+        matrizDatos.forEach((d, idx) => {
+            const row = document.createElement('tr');
+            row.innerHTML = `
+                <td>${d.reino}</td>
+                <td><button class="btn-check" onclick="checkRow(this, '${d.nucleo}', 'matriz${idx}a')">Verificar</button></td>
+                <td><button class="btn-check" onclick="checkRow(this, '${d.nutr}', 'matriz${idx}b')">Verificar</button></td>
+            `;
+            body.appendChild(row);
+        });
+    }
+
+    function checkRow(btn, correctVal, taskKey) {
+        btn.innerText = correctVal;
+        btn.classList.add('correct');
+        markComplete(taskKey);
+    }
+
+    // Gamificación: Progreso
+    function markComplete(key) {
+        completedTasks.add(key);
+        updateProgress();
+    }
+
+    function updateProgress() {
+        const total = 10; // Total de interacciones estimadas
+        const current = Math.min((completedTasks.size / total) * 100, 100);
+        document.getElementById('progress-bar').style.width = current + '%';
+        document.getElementById('progress-text').innerText = Math.round(current);
+        
+        if (current >= 100) {
+            document.getElementById('certificate').style.display = 'block';
+        }
+    }
+
+    // Inicio
+    initExplorador();
+    initMatriz();
+</script>
+</body>
+</html>
